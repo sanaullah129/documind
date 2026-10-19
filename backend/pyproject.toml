@@ -1,0 +1,70 @@
+[project]
+name = "documind-api"
+version = "0.1.0"
+description = "DocuMind backend: RAG knowledge assistant API"
+requires-python = ">=3.12"
+dependencies = [
+    "beanie>=2.2.0",
+    "email-validator>=2.3.0",
+    "fastapi>=0.143.5",
+    "fastembed>=0.9.0",
+    "langchain-openai>=1.7.2",
+    "langchain-qdrant>=1.1.0",
+    "langchain-text-splitters>=1.1.3",
+    "pwdlib[argon2]>=0.3.1",
+    "pydantic-settings>=2.16.0",
+    "pyjwt>=2.15.1",
+    "pypdf>=6.21.1",
+    "python-multipart>=0.0.32",
+    "qdrant-client>=1.19.1",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[dependency-groups]
+dev = [
+    "fpdf2>=2.8.9",
+    "httpx>=0.28.1",
+    "mypy>=2.4.0",
+    "pre-commit>=4.7.0",
+    "pytest>=9.1.1",
+    "pytest-asyncio>=1.4.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.1",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["."]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "S", "C4", "PT", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S107", "ASYNC240"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["app", "tests", "evaluation"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "--cov=app --cov=evaluation --cov-report=term-missing --cov-fail-under=80 -ra"
+filterwarnings = [
+    "ignore:Payload indexes have no effect:UserWarning",
+    "ignore:Failed to obtain server version:UserWarning",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["app", "evaluation"]
+omit = ["evaluation/__main__.py"]
+
+[tool.coverage.report]
+exclude_also = ["if TYPE_CHECKING:"]

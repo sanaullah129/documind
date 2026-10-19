@@ -1,0 +1,940 @@
+{
+  "meta": {
+    "dense embeddings": "local (BAAI/bge-small-en-v1.5)",
+    "sparse model": "Qdrant/bm25",
+    "reranker": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "chunk size / overlap": "250 / 50",
+    "documents": 5,
+    "questions": 20,
+    "answer judging": "disabled",
+    "generated_at": "2026-10-18T18:22:05+00:00"
+  },
+  "modes": {
+    "dense": {
+      "hit@1": 0.8,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "mrr": 0.8916666666666666,
+      "n": 20,
+      "avg_latency_ms": 4.242189599790436,
+      "by_kind": {
+        "lexical": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "n": 10
+        },
+        "paraphrase": {
+          "hit@1": 0.6,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.7833333333333333,
+          "n": 10
+        }
+      },
+      "missed": []
+    },
+    "hybrid": {
+      "hit@1": 0.8,
+      "hit@3": 0.95,
+      "hit@5": 1.0,
+      "mrr": 0.8766666666666667,
+      "n": 20,
+      "avg_latency_ms": 5.067056350162602,
+      "by_kind": {
+        "lexical": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "n": 10
+        },
+        "paraphrase": {
+          "hit@1": 0.6,
+          "hit@3": 0.9,
+          "hit@5": 1.0,
+          "mrr": 0.7533333333333333,
+          "n": 10
+        }
+      },
+      "missed": []
+    },
+    "hybrid+rerank": {
+      "hit@1": 0.85,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "mrr": 0.9166666666666666,
+      "n": 20,
+      "avg_latency_ms": 62.05128540004807,
+      "by_kind": {
+        "lexical": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "n": 10
+        },
+        "paraphrase": {
+          "hit@1": 0.7,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.8333333333333334,
+          "n": 10
+        }
+      },
+      "missed": []
+    }
+  },
+  "targets": {
+    "hit@5_target": 0.85,
+    "hit@5_pass": {
+      "dense": true,
+      "hybrid": true,
+      "hybrid+rerank": true
+    },
+    "hybrid_mrr_beats_dense": false
+  },
+  "questions": [
+    {
+      "id": "h1",
+      "kind": "lexical",
+      "mode": "dense",
+      "rank": 1,
+      "latency_ms": 3.9,
+      "retrieved": [
+        "employee-handbook:p1",
+        "employee-handbook:p1",
+        "employee-handbook:p2",
+        "employee-handbook:p1",
+        "employee-handbook:p2"
+      ]
+    },
+    {
+      "id": "h2",
+      "kind": "paraphrase",
+      "mode": "dense",
+      "rank": 2,
+      "latency_ms": 5.8,
+      "retrieved": [
+        "employee-handbook:p1",
+        "employee-handbook:p2",
+        "employee-handbook:p1",
+        "employee-handbook:p1",
+        "employee-handbook:p2"
+      ]
+    },
+    {
+      "id": "h3",
+      "kind": "paraphrase",
+      "mode": "dense",
+      "rank": 1,
+      "latency_ms": 4.5,
+      "retrieved": [
+        "employee-handbook:p2",
+        "security-policy:p2",
+        "security-policy:p2",
+        "employee-handbook:p1",
+        "employee-handbook:p1"
+      ]
+    },
+    {
+      "id": "h4",
+      "kind": "lexical",
+      "mode": "dense",
+      "rank": 1,
+      "latency_ms": 5.1,
+      "retrieved": [
+        "employee-handbook:p2",
+        "employee-handbook:p1",
+        "employee-handbook:p1",
+        "employee-handbook:p2",
+        "lisbon-guide:p1"
+      ]
+    },
+    {
+      "id": "h5",
+      "kind": "paraphrase",
+      "mode": "dense",
+      "rank": 1,
+      "latency_ms": 5.0,
+      "retrieved": [
+        "employee-handbook:p1",
+        "employee-handbook:p1",
+        "employee-handbook:p1",
+        "employee-handbook:p2",
+        "employee-handbook:p2"
+      ]
+    },
+    {
+      "id": "a1",
+      "kind": "lexical",
+      "mode": "dense",
+      "rank": 1,
+      "latency_ms": 5.4,
+      "retrieved": [
+        "aurora-x2-spec:p1",
+        "aurora-x2-spec:p2",
+        "aurora-x2-spec:p2",
+        "q3-finance-report:p2",
+        "lisbon-guide:p1"
+      ]
+    },
+    {
+      "id": "a2",
+      "kind": "paraphrase",
+      "mode": "dense",
+      "rank": 1,
+      "latency_ms": 4.2,
+      "retrieved": [
+        "aurora-x2-spec:p1",
+        "aurora-x2-spec:p2",
+        "aurora-x2-spec:p1",
+        "security-policy:p2",
+        "security-policy:p2"
+      ]
+    },
+    {
+      "id": "a3",
+      "kind": "lexical",
+      "mode": "dense",
+      "rank": 1,
+      "latency_ms": 4.1,
+      "retrieved": [
+        "aurora-x2-spec:p2",
+        "aurora-x2-spec:p2",
+        "aurora-x2-spec:p1",
+        "security-policy:p2",
+        "aurora-x2-spec:p1"
+      ]
+    },
+    {
+      "id": "a4",
+      "kind": "lexical",
+      "mode": "dense",
+      "rank": 1,
+      "latency_ms": 5.0,
+      "retrieved": [
+        "aurora-x2-spec:p2",
+        "security-policy:p2",
+        "security-policy:p1",
+        "q3-finance-report:p1",
+        "security-policy:p2"
+      ]
+    },
+    {
+      "id": "a5",
+      "kind": "paraphrase",
+      "mode": "dense",
+      "rank": 2,
+      "latency_ms": 4.3,
+      "retrieved": [
+        "security-policy:p2",
+        "aurora-x2-spec:p2",
+        "security-policy:p2",
+        "aurora-x2-spec:p2",
+        "employee-handbook:p2"
+      ]
+    },
+    {
+      "id": "f1",
+      "kind": "lexical",
+      "mode": "dense",
+      "rank": 1,
+      "latency_ms": 3.7,
+      "retrieved": [
+        "q3-finance-report:p1",
+        "q3-finance-report:p2",
+        "q3-finance-report:p1",
+        "employee-handbook:p2",
+        "employee-handbook:p2"
+      ]
+    },
+    {
+      "id": "f2",
+      "kind": "paraphrase",
+      "mode": "dense",
+      "rank": 3,
+      "latency_ms": 3.6,
+      "retrieved": [
+        "q3-finance-report:p1",
+        "q3-finance-report:p2",
+        "q3-finance-report:p1",
+        "employee-handbook:p2",
+        "q3-finance-report:p2"
+      ]
+    },
+    {
+      "id": "f3",
+      "kind": "lexical",
+      "mode": "dense",
+      "rank": 1,
+      "latency_ms": 3.7,
+      "retrieved": [
+        "q3-finance-report:p2",
+        "security-policy:p1",
+        "employee-handbook:p2",
+        "employee-handbook:p1",
+        "employee-handbook:p2"
+      ]
+    },
+    {
+      "id": "f4",
+      "kind": "paraphrase",
+      "mode": "dense",
+      "rank": 1,
+      "latency_ms": 3.6,
+      "retrieved": [
+        "q3-finance-report:p2",
+        "employee-handbook:p2",
+        "employee-handbook:p2",
+        "q3-finance-report:p2",
+        "security-policy:p2"
+      ]
+    },
+    {
+      "id": "s1",
+      "kind": "lexical",
+      "mode": "dense",
+      "rank": 1,
+      "latency_ms": 2.9,
+      "retrieved": [
+        "security-policy:p1",
+        "aurora-x2-spec:p2",
+        "security-policy:p2",
+        "security-policy:p2",
+        "aurora-x2-spec:p2"
+      ]
+    },
+    {
+      "id": "s2",
+      "kind": "paraphrase",
+      "mode": "dense",
+      "rank": 1,
+      "latency_ms": 5.7,
+      "retrieved": [
+        "security-policy:p2",
+        "security-policy:p2",
+        "aurora-x2-spec:p2",
+        "aurora-x2-spec:p2",
+        "employee-handbook:p2"
+      ]
+    },
+    {
+      "id": "s3",
+      "kind": "lexical",
+      "mode": "dense",
+      "rank": 1,
+      "latency_ms": 3.8,
+      "retrieved": [
+        "security-policy:p2",
+        "security-policy:p2",
+        "aurora-x2-spec:p2",
+        "aurora-x2-spec:p2",
+        "employee-handbook:p2"
+      ]
+    },
+    {
+      "id": "l1",
+      "kind": "lexical",
+      "mode": "dense",
+      "rank": 1,
+      "latency_ms": 4.1,
+      "retrieved": [
+        "lisbon-guide:p1",
+        "employee-handbook:p2",
+        "lisbon-guide:p1",
+        "aurora-x2-spec:p2",
+        "employee-handbook:p2"
+      ]
+    },
+    {
+      "id": "l2",
+      "kind": "paraphrase",
+      "mode": "dense",
+      "rank": 2,
+      "latency_ms": 3.1,
+      "retrieved": [
+        "lisbon-guide:p1",
+        "lisbon-guide:p1",
+        "lisbon-guide:p2",
+        "lisbon-guide:p2",
+        "security-policy:p2"
+      ]
+    },
+    {
+      "id": "l3",
+      "kind": "paraphrase",
+      "mode": "dense",
+      "rank": 1,
+      "latency_ms": 3.3,
+      "retrieved": [
+        "lisbon-guide:p2",
+        "lisbon-guide:p1",
+        "lisbon-guide:p2",
+        "lisbon-guide:p1",
+        "employee-handbook:p1"
+      ]
+    },
+    {
+      "id": "h1",
+      "kind": "lexical",
+      "mode": "hybrid",
+      "rank": 1,
+      "latency_ms": 5.1,
+      "retrieved": [
+        "employee-handbook:p1",
+        "employee-handbook:p1",
+        "employee-handbook:p1",
+        "employee-handbook:p2",
+        "security-policy:p2"
+      ]
+    },
+    {
+      "id": "h2",
+      "kind": "paraphrase",
+      "mode": "hybrid",
+      "rank": 1,
+      "latency_ms": 4.1,
+      "retrieved": [
+        "employee-handbook:p2",
+        "employee-handbook:p1",
+        "employee-handbook:p2",
+        "employee-handbook:p1",
+        "employee-handbook:p1"
+      ]
+    },
+    {
+      "id": "h3",
+      "kind": "paraphrase",
+      "mode": "hybrid",
+      "rank": 1,
+      "latency_ms": 4.9,
+      "retrieved": [
+        "employee-handbook:p2",
+        "security-policy:p2",
+        "security-policy:p2",
+        "employee-handbook:p1",
+        "employee-handbook:p1"
+      ]
+    },
+    {
+      "id": "h4",
+      "kind": "lexical",
+      "mode": "hybrid",
+      "rank": 1,
+      "latency_ms": 4.5,
+      "retrieved": [
+        "employee-handbook:p2",
+        "employee-handbook:p2",
+        "employee-handbook:p1",
+        "aurora-x2-spec:p2",
+        "employee-handbook:p1"
+      ]
+    },
+    {
+      "id": "h5",
+      "kind": "paraphrase",
+      "mode": "hybrid",
+      "rank": 2,
+      "latency_ms": 4.5,
+      "retrieved": [
+        "employee-handbook:p2",
+        "employee-handbook:p1",
+        "employee-handbook:p1",
+        "employee-handbook:p1",
+        "lisbon-guide:p1"
+      ]
+    },
+    {
+      "id": "a1",
+      "kind": "lexical",
+      "mode": "hybrid",
+      "rank": 1,
+      "latency_ms": 7.2,
+      "retrieved": [
+        "aurora-x2-spec:p1",
+        "q3-finance-report:p2",
+        "aurora-x2-spec:p2",
+        "aurora-x2-spec:p2",
+        "lisbon-guide:p1"
+      ]
+    },
+    {
+      "id": "a2",
+      "kind": "paraphrase",
+      "mode": "hybrid",
+      "rank": 1,
+      "latency_ms": 5.2,
+      "retrieved": [
+        "aurora-x2-spec:p1",
+        "aurora-x2-spec:p2",
+        "aurora-x2-spec:p1",
+        "security-policy:p2",
+        "security-policy:p2"
+      ]
+    },
+    {
+      "id": "a3",
+      "kind": "lexical",
+      "mode": "hybrid",
+      "rank": 1,
+      "latency_ms": 4.4,
+      "retrieved": [
+        "aurora-x2-spec:p2",
+        "aurora-x2-spec:p2",
+        "aurora-x2-spec:p1",
+        "aurora-x2-spec:p1",
+        "security-policy:p2"
+      ]
+    },
+    {
+      "id": "a4",
+      "kind": "lexical",
+      "mode": "hybrid",
+      "rank": 1,
+      "latency_ms": 5.8,
+      "retrieved": [
+        "aurora-x2-spec:p2",
+        "security-policy:p1",
+        "security-policy:p2",
+        "aurora-x2-spec:p2",
+        "q3-finance-report:p1"
+      ]
+    },
+    {
+      "id": "a5",
+      "kind": "paraphrase",
+      "mode": "hybrid",
+      "rank": 3,
+      "latency_ms": 7.2,
+      "retrieved": [
+        "security-policy:p2",
+        "security-policy:p1",
+        "aurora-x2-spec:p2",
+        "security-policy:p2",
+        "aurora-x2-spec:p2"
+      ]
+    },
+    {
+      "id": "f1",
+      "kind": "lexical",
+      "mode": "hybrid",
+      "rank": 1,
+      "latency_ms": 4.8,
+      "retrieved": [
+        "q3-finance-report:p1",
+        "q3-finance-report:p2",
+        "q3-finance-report:p1",
+        "employee-handbook:p2",
+        "employee-handbook:p2"
+      ]
+    },
+    {
+      "id": "f2",
+      "kind": "paraphrase",
+      "mode": "hybrid",
+      "rank": 5,
+      "latency_ms": 4.3,
+      "retrieved": [
+        "q3-finance-report:p1",
+        "employee-handbook:p2",
+        "q3-finance-report:p2",
+        "aurora-x2-spec:p2",
+        "q3-finance-report:p1"
+      ]
+    },
+    {
+      "id": "f3",
+      "kind": "lexical",
+      "mode": "hybrid",
+      "rank": 1,
+      "latency_ms": 6.2,
+      "retrieved": [
+        "q3-finance-report:p2",
+        "security-policy:p1",
+        "employee-handbook:p1",
+        "employee-handbook:p2",
+        "employee-handbook:p1"
+      ]
+    },
+    {
+      "id": "f4",
+      "kind": "paraphrase",
+      "mode": "hybrid",
+      "rank": 1,
+      "latency_ms": 4.6,
+      "retrieved": [
+        "q3-finance-report:p2",
+        "lisbon-guide:p1",
+        "employee-handbook:p2",
+        "employee-handbook:p2",
+        "employee-handbook:p2"
+      ]
+    },
+    {
+      "id": "s1",
+      "kind": "lexical",
+      "mode": "hybrid",
+      "rank": 1,
+      "latency_ms": 4.6,
+      "retrieved": [
+        "security-policy:p1",
+        "security-policy:p2",
+        "security-policy:p2",
+        "aurora-x2-spec:p2",
+        "employee-handbook:p2"
+      ]
+    },
+    {
+      "id": "s2",
+      "kind": "paraphrase",
+      "mode": "hybrid",
+      "rank": 1,
+      "latency_ms": 4.8,
+      "retrieved": [
+        "security-policy:p2",
+        "security-policy:p2",
+        "aurora-x2-spec:p2",
+        "aurora-x2-spec:p2",
+        "employee-handbook:p2"
+      ]
+    },
+    {
+      "id": "s3",
+      "kind": "lexical",
+      "mode": "hybrid",
+      "rank": 1,
+      "latency_ms": 4.8,
+      "retrieved": [
+        "security-policy:p2",
+        "security-policy:p2",
+        "aurora-x2-spec:p2",
+        "security-policy:p1",
+        "aurora-x2-spec:p2"
+      ]
+    },
+    {
+      "id": "l1",
+      "kind": "lexical",
+      "mode": "hybrid",
+      "rank": 1,
+      "latency_ms": 4.7,
+      "retrieved": [
+        "lisbon-guide:p1",
+        "employee-handbook:p2",
+        "q3-finance-report:p1",
+        "lisbon-guide:p1",
+        "security-policy:p1"
+      ]
+    },
+    {
+      "id": "l2",
+      "kind": "paraphrase",
+      "mode": "hybrid",
+      "rank": 2,
+      "latency_ms": 5.1,
+      "retrieved": [
+        "lisbon-guide:p1",
+        "lisbon-guide:p1",
+        "lisbon-guide:p2",
+        "lisbon-guide:p2",
+        "security-policy:p2"
+      ]
+    },
+    {
+      "id": "l3",
+      "kind": "paraphrase",
+      "mode": "hybrid",
+      "rank": 1,
+      "latency_ms": 4.6,
+      "retrieved": [
+        "lisbon-guide:p2",
+        "lisbon-guide:p1",
+        "lisbon-guide:p2",
+        "lisbon-guide:p1",
+        "employee-handbook:p1"
+      ]
+    },
+    {
+      "id": "h1",
+      "kind": "lexical",
+      "mode": "hybrid+rerank",
+      "rank": 1,
+      "latency_ms": 65.0,
+      "retrieved": [
+        "employee-handbook:p1",
+        "employee-handbook:p1",
+        "employee-handbook:p1",
+        "employee-handbook:p2",
+        "employee-handbook:p2"
+      ]
+    },
+    {
+      "id": "h2",
+      "kind": "paraphrase",
+      "mode": "hybrid+rerank",
+      "rank": 1,
+      "latency_ms": 59.3,
+      "retrieved": [
+        "employee-handbook:p2",
+        "employee-handbook:p1",
+        "employee-handbook:p1",
+        "employee-handbook:p1",
+        "employee-handbook:p2"
+      ]
+    },
+    {
+      "id": "h3",
+      "kind": "paraphrase",
+      "mode": "hybrid+rerank",
+      "rank": 1,
+      "latency_ms": 57.0,
+      "retrieved": [
+        "employee-handbook:p2",
+        "employee-handbook:p1",
+        "q3-finance-report:p2",
+        "employee-handbook:p2",
+        "security-policy:p2"
+      ]
+    },
+    {
+      "id": "h4",
+      "kind": "lexical",
+      "mode": "hybrid+rerank",
+      "rank": 1,
+      "latency_ms": 57.5,
+      "retrieved": [
+        "employee-handbook:p2",
+        "employee-handbook:p1",
+        "employee-handbook:p2",
+        "security-policy:p1",
+        "employee-handbook:p1"
+      ]
+    },
+    {
+      "id": "h5",
+      "kind": "paraphrase",
+      "mode": "hybrid+rerank",
+      "rank": 1,
+      "latency_ms": 56.5,
+      "retrieved": [
+        "employee-handbook:p1",
+        "employee-handbook:p1",
+        "employee-handbook:p1",
+        "employee-handbook:p2",
+        "security-policy:p1"
+      ]
+    },
+    {
+      "id": "a1",
+      "kind": "lexical",
+      "mode": "hybrid+rerank",
+      "rank": 1,
+      "latency_ms": 56.4,
+      "retrieved": [
+        "aurora-x2-spec:p1",
+        "q3-finance-report:p2",
+        "aurora-x2-spec:p2",
+        "aurora-x2-spec:p2",
+        "aurora-x2-spec:p2"
+      ]
+    },
+    {
+      "id": "a2",
+      "kind": "paraphrase",
+      "mode": "hybrid+rerank",
+      "rank": 1,
+      "latency_ms": 103.7,
+      "retrieved": [
+        "aurora-x2-spec:p1",
+        "employee-handbook:p2",
+        "aurora-x2-spec:p2",
+        "security-policy:p1",
+        "aurora-x2-spec:p1"
+      ]
+    },
+    {
+      "id": "a3",
+      "kind": "lexical",
+      "mode": "hybrid+rerank",
+      "rank": 1,
+      "latency_ms": 60.7,
+      "retrieved": [
+        "aurora-x2-spec:p2",
+        "aurora-x2-spec:p2",
+        "q3-finance-report:p1",
+        "q3-finance-report:p1",
+        "security-policy:p1"
+      ]
+    },
+    {
+      "id": "a4",
+      "kind": "lexical",
+      "mode": "hybrid+rerank",
+      "rank": 1,
+      "latency_ms": 61.5,
+      "retrieved": [
+        "aurora-x2-spec:p2",
+        "security-policy:p1",
+        "security-policy:p1",
+        "q3-finance-report:p1",
+        "q3-finance-report:p1"
+      ]
+    },
+    {
+      "id": "a5",
+      "kind": "paraphrase",
+      "mode": "hybrid+rerank",
+      "rank": 3,
+      "latency_ms": 64.5,
+      "retrieved": [
+        "security-policy:p2",
+        "security-policy:p2",
+        "aurora-x2-spec:p2",
+        "aurora-x2-spec:p2",
+        "security-policy:p1"
+      ]
+    },
+    {
+      "id": "f1",
+      "kind": "lexical",
+      "mode": "hybrid+rerank",
+      "rank": 1,
+      "latency_ms": 57.3,
+      "retrieved": [
+        "q3-finance-report:p1",
+        "q3-finance-report:p2",
+        "q3-finance-report:p1",
+        "aurora-x2-spec:p1",
+        "aurora-x2-spec:p2"
+      ]
+    },
+    {
+      "id": "f2",
+      "kind": "paraphrase",
+      "mode": "hybrid+rerank",
+      "rank": 2,
+      "latency_ms": 56.2,
+      "retrieved": [
+        "q3-finance-report:p1",
+        "q3-finance-report:p1",
+        "aurora-x2-spec:p1",
+        "q3-finance-report:p2",
+        "lisbon-guide:p1"
+      ]
+    },
+    {
+      "id": "f3",
+      "kind": "lexical",
+      "mode": "hybrid+rerank",
+      "rank": 1,
+      "latency_ms": 53.0,
+      "retrieved": [
+        "q3-finance-report:p2",
+        "employee-handbook:p1",
+        "q3-finance-report:p1",
+        "security-policy:p1",
+        "employee-handbook:p2"
+      ]
+    },
+    {
+      "id": "f4",
+      "kind": "paraphrase",
+      "mode": "hybrid+rerank",
+      "rank": 1,
+      "latency_ms": 57.3,
+      "retrieved": [
+        "q3-finance-report:p2",
+        "security-policy:p1",
+        "q3-finance-report:p1",
+        "employee-handbook:p2",
+        "employee-handbook:p1"
+      ]
+    },
+    {
+      "id": "s1",
+      "kind": "lexical",
+      "mode": "hybrid+rerank",
+      "rank": 1,
+      "latency_ms": 58.4,
+      "retrieved": [
+        "security-policy:p1",
+        "security-policy:p2",
+        "security-policy:p2",
+        "aurora-x2-spec:p2",
+        "security-policy:p1"
+      ]
+    },
+    {
+      "id": "s2",
+      "kind": "paraphrase",
+      "mode": "hybrid+rerank",
+      "rank": 1,
+      "latency_ms": 65.4,
+      "retrieved": [
+        "security-policy:p2",
+        "security-policy:p2",
+        "aurora-x2-spec:p2",
+        "security-policy:p1",
+        "aurora-x2-spec:p2"
+      ]
+    },
+    {
+      "id": "s3",
+      "kind": "lexical",
+      "mode": "hybrid+rerank",
+      "rank": 1,
+      "latency_ms": 62.9,
+      "retrieved": [
+        "security-policy:p2",
+        "security-policy:p2",
+        "security-policy:p1",
+        "aurora-x2-spec:p2",
+        "aurora-x2-spec:p2"
+      ]
+    },
+    {
+      "id": "l1",
+      "kind": "lexical",
+      "mode": "hybrid+rerank",
+      "rank": 1,
+      "latency_ms": 64.1,
+      "retrieved": [
+        "lisbon-guide:p1",
+        "q3-finance-report:p1",
+        "employee-handbook:p2",
+        "q3-finance-report:p1",
+        "aurora-x2-spec:p2"
+      ]
+    },
+    {
+      "id": "l2",
+      "kind": "paraphrase",
+      "mode": "hybrid+rerank",
+      "rank": 2,
+      "latency_ms": 61.7,
+      "retrieved": [
+        "lisbon-guide:p1",
+        "lisbon-guide:p1",
+        "lisbon-guide:p2",
+        "lisbon-guide:p2",
+        "employee-handbook:p1"
+      ]
+    },
+    {
+      "id": "l3",
+      "kind": "paraphrase",
+      "mode": "hybrid+rerank",
+      "rank": 1,
+      "latency_ms": 62.6,
+      "retrieved": [
+        "lisbon-guide:p2",
+        "lisbon-guide:p1",
+        "lisbon-guide:p2",
+        "lisbon-guide:p1",
+        "employee-handbook:p1"
+      ]
+    }
+  ]
+}

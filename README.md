@@ -1,0 +1,82 @@
+# DocuMind
+
+RAG knowledge assistant: upload PDFs, chat with them, get cited answers. See `docs/APPLICATION_GUIDE.md` for a full walkthrough of the functionality and the technical design, and `docs/PRD.md` and `docs/ARCHITECTURE.md` for the original plans.
+
+## Features
+
+- Email/password accounts (argon2, short-lived JWT access token plus rotating httpOnly refresh cookie)
+- PDF upload with background ingestion: parse, chunk, embed (Azure OpenAI), index in Qdrant (dense + BM25)
+- Hybrid search (reciprocal rank fusion) scoped to the signed-in user, optional cross-encoder reranking
+- Streaming chat over SSE with `[n]` citations, per-conversation document scope and follow-up questions that use earlier messages
+- Rate limiting, security headers, structured logs, readiness probe
+- Evaluation harness comparing dense, hybrid and hybrid+rerank retrieval
+
+## Stack
+
+- Backend: FastAPI, managed with [uv](https://docs.astral.sh/uv/) (`backend/`)
+- Frontend: Next.js, managed with pnpm (`web/`)
+- Data: MongoDB, Qdrant; LLM via Azure OpenAI (AI Foundry)
+
+## Setup
+
+```bash
+git init                                # once; pre-commit hooks need a git repository
+cp backend/.env.example backend/.env    # fill in the AZURE_OPENAI_* values
+cp web/.env.example web/.env.local
+make install
+```
+
+You need MongoDB and Qdrant running locally for `make dev-api` (or use `make up` for everything in Docker).
+For a quick look without Qdrant, set `QDRANT_URL=:memory:` (data is lost on restart).
+The first start downloads the BM25 model (about 25 kB); enabling the reranker downloads about 90 MB.
+
+## Run
+
+```bash
+make dev-api    # http://localhost:8000/docs
+make dev-web    # http://localhost:3000
+```
+
+Or the full stack with Docker: `make up`.
+
+Upload and chat return `503 ai_not_configured` until the Azure variables are set.
+
+## Quality
+
+| Command          | What it does                                      |
+| ---------------- | ------------------------------------------------- |
+| `make lint`      | ruff (backend), ESLint (web)                      |
+| `make format`    | ruff format, Prettier                             |
+| `make typecheck` | mypy (strict), tsc                                |
+| `make test`      | pytest and Vitest, both with an 80% coverage gate |
+| `make check`     | everything CI runs                                |
+| `make eval`      | retrieval evaluation, writes `backend/evaluation/reports/latest.md` |
+
+Backend tests start a throwaway local `mongod` (or use `TEST_MONGODB_URI`). Pre-commit hooks are installed by `make install`.
+
+## Evaluation
+
+`make eval` indexes a small bundled corpus (`backend/evaluation/data`), asks 20 golden questions in three retrieval modes and reports hit rate@1/3/5, MRR and latency. It uses local embeddings by default so it needs no credentials.
+
+```bash
+cd backend
+uv run python -m evaluation --embeddings azure --judge   # real embeddings + LLM-judged answers
+uv run python -m evaluation --corpus my.json --golden my.jsonl
+```
+
+Latest sample result (local `bge-small` embeddings, 20 questions):
+
+| Mode | hit@5 | MRR | avg latency |
+| --- | --- | --- | --- |
+| dense | 100% | 0.892 | 4 ms |
+| hybrid | 100% | 0.877 | 5 ms |
+| hybrid + rerank | 100% | 0.917 | 62 ms |
+
+Read this carefully: the corpus is tiny and every mode already finds the evidence in the top 5, so the differences come down to one or two questions. It does not show hybrid beating dense, and it does not prove the reranker is worth its latency. Re-run with `--embeddings azure` and your own documents before changing the defaults (`SEARCH_MODE`, `RERANK_ENABLED`).
+
+## Operating notes
+
+- Rate limits are in memory per process (`RATE_LIMIT_*`); behind several workers use a shared store instead.
+- A refresh token is single use. Two browser tabs refreshing at the same moment can log one another out.
+- Background ingestion does not survive a restart: unfinished documents are marked failed on startup and can be retried.
+- `GET /api/v1/health/ready` checks MongoDB and Qdrant (used by the Docker healthcheck).

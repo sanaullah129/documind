@@ -1,0 +1,37 @@
+[
+  {
+    "name": "employee-handbook",
+    "pages": [
+      "Annual leave. Full-time employees receive 25 days of paid vacation per year, accruing monthly. Unused days up to a maximum of five may be carried over into the next calendar year, but must be taken before March 31. Public holidays are not counted against vacation. Sick leave. Employees may take up to 10 days of paid sick leave each year without a medical certificate; absences longer than three consecutive days require a doctor's note. Parental leave. Primary caregivers receive 16 weeks of fully paid parental leave, and secondary caregivers receive 6 weeks.",
+      "Remote work. Staff may work remotely up to three days per week with manager approval; the Tuesday team day is always in the office. Relocating abroad for more than 30 days requires approval from People Operations for tax reasons. Expenses. Submit receipts within 30 days of purchase through the Expensify portal. Meals while travelling are reimbursed up to 60 euros per day, and hotel stays must be booked through the Corporate Travel desk. Equipment. New hires receive a laptop and a 400 euro home office stipend, which can be used once every three years."
+    ]
+  },
+  {
+    "name": "aurora-x2-spec",
+    "pages": [
+      "Aurora X2 smart thermostat. The Aurora X2 supports Wi-Fi 6 and Zigbee 3.0 and pairs with up to 32 room sensors. The built-in lithium battery lasts about 18 months on standby and charges fully in 4 hours over USB-C. Operating temperature range is from minus 10 to 45 degrees Celsius. The display is a 3.5 inch e-ink panel with a 2 second refresh time.",
+      "Cloud API. The public API allows 600 requests per minute per access token and returns HTTP 429 with a Retry-After header when exceeded. Authentication uses OAuth 2.0 client credentials with tokens valid for 60 minutes. Firmware. Version 4.2.1 introduced scheduled eco mode and fixed the Zigbee reconnect bug; firmware is delivered over the air and can be rolled back for 14 days. Warranty. The device carries a 3 year limited warranty that excludes water damage."
+    ]
+  },
+  {
+    "name": "q3-finance-report",
+    "pages": [
+      "Q3 financial results. Revenue for the third quarter reached 48.2 million dollars, up 12 percent year over year, driven mainly by the enterprise subscription segment. Gross margin improved to 71 percent from 68 percent in the prior quarter because of lower cloud hosting costs. Operating expenses totalled 29.5 million dollars, of which research and development accounted for 14 million.",
+      "Outlook and risks. Management expects fourth quarter revenue between 50 and 52 million dollars. Headcount grew to 412 employees, with 38 net hires in the quarter. The main risks are currency exposure on euro denominated contracts and delays in the Aurora hardware supply chain. The board approved a share buyback programme of 20 million dollars, to be executed over twelve months."
+    ]
+  },
+  {
+    "name": "security-policy",
+    "pages": [
+      "Access control. All employees must enable multi-factor authentication on every corporate account. Passwords must be at least 14 characters long and are rotated only after a suspected compromise rather than on a fixed schedule. Privileged access to production systems is granted for a maximum of eight hours and every session is recorded.",
+      "Incident response. A priority 1 incident must be acknowledged within 15 minutes and the security team lead notified immediately. Customers must be informed of a confirmed data breach within 72 hours. Data retention. Application logs are kept for 90 days, backups for 35 days, and customer data is deleted within 30 days of contract termination. Laptops must use full disk encryption and report lost devices to the helpdesk the same day."
+    ]
+  },
+  {
+    "name": "lisbon-guide",
+    "pages": [
+      "Getting around Lisbon. The 24 hour Viva Viagem transport pass costs 6.80 euros and covers metro, buses and the historic trams. Tram 28 runs between Martim Moniz and Campo de Ourique but is very crowded before 10 in the morning, so ride early or take the less busy tram 12. Airport line: the red metro line links the airport to the city centre in about 20 minutes.",
+      "Sights and food. The Belem Tower is closed on Mondays and opens at 10 in the morning on other days. Pasteis de nata are best at the original bakery in Belem, where a queue is normal after lunch. For dinner, tascas in Alfama serve grilled sardines from June to September. The Time Out Market in Cais do Sodre is open until midnight on Fridays and Saturdays."
+    ]
+  }
+]

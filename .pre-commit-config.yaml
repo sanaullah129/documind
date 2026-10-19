@@ -1,0 +1,43 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: check-added-large-files
+
+  - repo: local
+    hooks:
+      - id: backend-ruff-check
+        name: backend ruff check
+        entry: uv run --project backend ruff check --fix backend
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: backend-ruff-format
+        name: backend ruff format
+        entry: uv run --project backend ruff format backend
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: backend-mypy
+        name: backend mypy
+        entry: bash -c 'cd backend && uv run mypy'
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: web-lint
+        name: web eslint
+        entry: pnpm --dir web lint
+        language: system
+        files: ^web/.*\.(ts|tsx|mjs)$
+        pass_filenames: false
+      - id: web-format
+        name: web prettier
+        entry: pnpm --dir web format:check
+        language: system
+        files: ^web/
+        pass_filenames: false
