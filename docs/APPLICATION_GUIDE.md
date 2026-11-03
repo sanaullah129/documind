@@ -620,7 +620,7 @@ Vitest with Testing Library in jsdom. Covered: the SSE parser (split chunks, mul
 | `make test` | Backend and frontend tests with coverage gates |
 | `make check` | Everything CI runs |
 | `make eval` | Run the evaluation harness |
-| `make up` / `make down` | Docker Compose |
+| `make up` / `make down` | Container stack via `$(COMPOSE)` (default `docker compose`; for Podman use `COMPOSE=podman-compose`) |
 
 GitHub Actions (`.github/workflows/ci.yml`) runs two jobs on every push and pull request: backend (uv sync, ruff, format check, mypy, pytest against a MongoDB service) and web (pnpm install, lint, format check, typecheck, tests with coverage).
 
@@ -642,7 +642,7 @@ make dev-web    # http://localhost:3000
 
 Until the Azure variables are set, uploads and chat return `503 ai_not_configured`; everything else works.
 
-### 14.2 Docker Compose (`docker-compose.yml`)
+### 14.2 Docker Compose / Podman (`docker-compose.yml`)
 
 | Service | Image | Notes |
 | --- | --- | --- |
@@ -651,7 +651,7 @@ Until the Azure variables are set, uploads and chat return `503 ai_not_configure
 | `api` | built from `backend/Dockerfile` | Reads `backend/.env`; points at `mongodb` and `qdrant` by service name; `uploads` volume; healthcheck on `/api/v1/health/ready`; starts after MongoDB is healthy |
 | `web` | built from `web/Dockerfile` | `NEXT_PUBLIC_API_URL` build argument (`http://localhost:8000`); starts after the API is healthy |
 
-The API image runs as a non-root user and its `uploads` directory is owned by that user. Compose has not been run in this environment (Docker was not available), so treat the first `make up` as a verification step.
+The API image runs as a non-root user and its `uploads` directory is owned by that user. The images build with Podman 6 and `podman-compose` 1.6 (`make up COMPOSE=podman-compose`); unqualified image names resolve to `docker.io`. Host port 27017 must be free, so stop any local `mongod` first. See the README for the Podman setup steps.
 
 ### 14.3 Production checklist
 

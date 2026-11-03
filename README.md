@@ -26,7 +26,8 @@ cp web/.env.example web/.env.local
 make install
 ```
 
-You need MongoDB and Qdrant running locally for `make dev-api` (or use `make up` for everything in Docker).
+You need MongoDB and Qdrant running locally for `make dev-api` (or use `make up` for everything in containers, see [Containers](#containers-docker-or-podman)).
+To run only the dependencies in containers: `docker compose up -d mongodb qdrant` (Podman: `podman-compose up -d mongodb qdrant`).
 For a quick look without Qdrant, set `QDRANT_URL=:memory:` (data is lost on restart).
 The first start downloads the BM25 model (about 25 kB); enabling the reranker downloads about 90 MB.
 
@@ -37,9 +38,30 @@ make dev-api    # http://localhost:8000/docs
 make dev-web    # http://localhost:3000
 ```
 
-Or the full stack with Docker: `make up`.
+Or the full stack in containers: `make up`.
 
 Upload and chat return `503 ai_not_configured` until the Azure variables are set.
+
+### Containers (Docker or Podman)
+
+`make up` and `make down` run `$(COMPOSE)`, which defaults to `docker compose`.
+
+Podman on macOS:
+
+```bash
+brew install podman podman-compose
+podman machine init --cpus 4 --memory 6144 --disk-size 40   # once
+podman machine start                                         # after every reboot
+make up COMPOSE=podman-compose
+make down COMPOSE=podman-compose
+```
+
+To avoid repeating the variable, add `export COMPOSE=podman-compose` to your shell profile.
+
+- Run detached with `podman-compose up -d --build` (or `docker compose up -d --build`); follow logs with `podman-compose logs -f api`.
+- Host ports 27017 (MongoDB), 6333/6334 (Qdrant), 8000 (API) and 3000 (web) must be free. A local `mongod` (for example Homebrew's `mongodb-community`) already on 27017 makes the `mongodb` container fail to start; stop it or change the host port in `docker-compose.yml`.
+- `backend/.env` must exist before `make up`.
+- If the web build is killed for lack of memory, raise it: `podman machine stop && podman machine set --memory 8192 && podman machine start`.
 
 ## Quality
 
@@ -79,4 +101,4 @@ Read this carefully: the corpus is tiny and every mode already finds the evidenc
 - Rate limits are in memory per process (`RATE_LIMIT_*`); behind several workers use a shared store instead.
 - A refresh token is single use. Two browser tabs refreshing at the same moment can log one another out.
 - Background ingestion does not survive a restart: unfinished documents are marked failed on startup and can be retried.
-- `GET /api/v1/health/ready` checks MongoDB and Qdrant (used by the Docker healthcheck).
+- `GET /api/v1/health/ready` checks MongoDB and Qdrant (used by the container healthcheck).

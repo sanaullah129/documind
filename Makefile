@@ -1,3 +1,5 @@
+COMPOSE ?= docker compose
+
 .PHONY: help install dev-api dev-web lint format typecheck test check eval up down
 
 help:
@@ -38,7 +40,7 @@ eval:
 	cd backend && uv run python -m evaluation
 
 up:
-	docker compose up --build
+	$(COMPOSE) up --build
 
 down:
-	docker compose down
+	$(COMPOSE) down
