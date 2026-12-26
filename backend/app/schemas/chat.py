@@ -21,6 +21,8 @@ class MessageResponse(BaseModel):
     content: str
     citations: list[Citation]
     usage: Usage | None
+    grounded: bool | None
+    followups: list[str]
     created_at: datetime
 
     @classmethod
@@ -31,6 +33,8 @@ class MessageResponse(BaseModel):
             content=m.content,
             citations=m.citations,
             usage=m.usage,
+            grounded=m.grounded,
+            followups=m.followups,
             created_at=m.created_at,
         )
 

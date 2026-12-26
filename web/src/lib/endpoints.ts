@@ -6,6 +6,7 @@ import {
   doneEventSchema,
   documentSchema,
   errorEventSchema,
+  stepEventSchema,
   tokenEventSchema,
   type Citation,
   type Usage,
@@ -48,7 +49,14 @@ export const deleteConversation = (c: ApiClient, id: string) =>
 export type ChatEvent =
   | { type: "token"; text: string }
   | { type: "citations"; citations: Citation[] }
-  | { type: "done"; messageId: string; usage: Usage | null }
+  | { type: "step"; name: string }
+  | {
+      type: "done";
+      messageId: string;
+      usage: Usage | null;
+      grounded: boolean | null;
+      followups: string[];
+    }
   | { type: "error"; code: string; message: string };
 
 export async function* streamAnswer(
@@ -67,11 +75,14 @@ export async function* streamAnswer(
   for await (const { event, data } of parseSse(res.body)) {
     if (event === "token") {
       yield { type: "token", text: tokenEventSchema.parse(data).text };
+    } else if (event === "step") {
+      yield { type: "step", name: stepEventSchema.parse(data).name };
     } else if (event === "citations") {
       yield { type: "citations", citations: citationsEventSchema.parse(data).citations };
     } else if (event === "done") {
       const done = doneEventSchema.parse(data);
-      yield { type: "done", messageId: done.message_id, usage: done.usage };
+      const { message_id: messageId, usage, grounded, followups } = done;
+      yield { type: "done", messageId, usage, grounded, followups };
     } else if (event === "error") {
       yield { type: "error", ...errorEventSchema.parse(data) };
     }

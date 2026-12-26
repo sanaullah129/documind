@@ -36,6 +36,10 @@ def settings(tmp_path: Path) -> Settings:
         chunk_size=200,
         chunk_overlap=20,
         max_upload_mb=1,
+        # Off by default so most tests see only the answer calls; test_agent turns them on.
+        agent_grading=False,
+        agent_verify=False,
+        agent_followups=False,
     )
 
 

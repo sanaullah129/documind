@@ -25,9 +25,10 @@ async def upload(
     )
 
 
-def parse_sse(body: str) -> list[tuple[str, dict[str, Any]]]:
+def parse_sse(body: str, *, steps: bool = False) -> list[tuple[str, dict[str, Any]]]:
     events: list[tuple[str, dict[str, Any]]] = []
     for frame in filter(None, body.split("\n\n")):
         lines = dict(line.split(": ", 1) for line in frame.splitlines())
-        events.append((lines["event"], json.loads(lines["data"])))
+        if steps or lines["event"] != "step":
+            events.append((lines["event"], json.loads(lines["data"])))
     return events

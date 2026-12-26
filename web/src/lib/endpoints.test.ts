@@ -75,6 +75,7 @@ describe("streamAnswer", () => {
     const body = sseBody([
       frame("token", { text: "Hello" }),
       frame("mystery", { x: 1 }),
+      frame("step", { name: "verify" }),
       frame("citations", {
         citations: [{ index: 1, document_id: "d1", filename: "a.pdf", page: 2, snippet: "s" }],
       }),
@@ -84,8 +85,13 @@ describe("streamAnswer", () => {
       }),
     ]);
     const events = await collect(streamAnswer(streamingClient(body), "c1", "hi"));
-    expect(events.map((e) => e.type)).toEqual(["token", "citations", "done"]);
-    expect(events[2]).toMatchObject({ messageId: "m1", usage: { total_tokens: 3 } });
+    expect(events.map((e) => e.type)).toEqual(["token", "step", "citations", "done"]);
+    expect(events[3]).toMatchObject({
+      messageId: "m1",
+      usage: { total_tokens: 3 },
+      grounded: null,
+      followups: [],
+    });
   });
 
   it("maps error frames", async () => {

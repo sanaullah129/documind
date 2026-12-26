@@ -17,7 +17,13 @@ const citation = {
   page: 2,
   snippet: "Q3 up.",
 };
-const done: ChatEvent = { type: "done", messageId: "m1", usage: null };
+const done: ChatEvent = {
+  type: "done",
+  messageId: "m1",
+  usage: null,
+  grounded: null,
+  followups: [],
+};
 
 function script(events: ChatEvent[]) {
   mocked.streamAnswer.mockImplementation(async function* () {
@@ -121,6 +127,47 @@ describe("ChatView: new conversation", () => {
   });
 });
 
+describe("ChatView: workflow feedback", () => {
+  it("shows the running step while the answer is pending", async () => {
+    let release!: () => void;
+    mocked.streamAnswer.mockImplementation(async function* () {
+      yield { type: "step", name: "retrieve" } as ChatEvent;
+      await new Promise<void>((r) => (release = r));
+      yield done;
+    });
+    await renderChat();
+    await ask("question");
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Searching your documents...");
+    release();
+    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+  });
+
+  it.each([
+    [true, "Checked against sources"],
+    [false, /may not be supported/],
+  ])("shows the grounding verdict %s", async (grounded, text) => {
+    script([{ type: "token", text: "Answer" }, { ...done, grounded } as ChatEvent]);
+    await renderChat();
+    await ask("question");
+    expect(await screen.findByText(text)).toBeInTheDocument();
+  });
+
+  it("asks a suggested follow-up in the same conversation", async () => {
+    script([
+      { type: "token", text: "Answer" },
+      { ...done, followups: ["What about Q4?"] } as ChatEvent,
+    ]);
+    await renderChat();
+    await ask("question");
+    await userEvent.click(await screen.findByRole("button", { name: "What about Q4?" }));
+
+    await waitFor(() => expect(mocked.streamAnswer).toHaveBeenCalledTimes(2));
+    expect(mocked.streamAnswer.mock.calls[1].slice(1, 3)).toEqual(["c-new", "What about Q4?"]);
+    expect(mocked.createConversation).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("ChatView: errors", () => {
   it("shows an error event and removes the empty answer", async () => {
     script([{ type: "error", code: "rate_limited", message: "The AI service is busy." }]);
@@ -190,6 +237,8 @@ describe("ChatView: existing conversations", () => {
         content: "Earlier question",
         citations: [],
         usage: null,
+        grounded: null,
+        followups: [],
         created_at: "x",
       },
       {
@@ -198,6 +247,8 @@ describe("ChatView: existing conversations", () => {
         content: "Earlier answer [1]",
         citations: [citation],
         usage: null,
+        grounded: null,
+        followups: [],
         created_at: "x",
       },
     ],

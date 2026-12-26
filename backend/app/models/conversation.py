@@ -57,6 +57,8 @@ class Message(Document):
     content: str
     citations: list[Citation] = Field(default_factory=list)
     usage: Usage | None = None
+    grounded: bool | None = None  # None: not checked
+    followups: list[str] = Field(default_factory=list)
     created_at: datetime = Field(default_factory=_now)
 
     class Settings:

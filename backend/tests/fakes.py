@@ -48,6 +48,12 @@ class FakeChatModel(BaseChatModel):
     condense_reply: str = "standalone version"
     condense_error: bool = False
     fail_generate: bool = False
+    # Replies for the optional graph steps. A list is consumed one reply per call.
+    grade_replies: list[str] = Field(default_factory=lambda: ["1"])
+    rewrite_reply: str = "rewritten query"
+    verify_reply: str = "yes"
+    followup_reply: str = "What drove growth?\nWhich region led?"
+    agent_error: bool = False
     seen: list[list[BaseMessage]] = Field(default_factory=list)
 
     @property
@@ -64,7 +70,21 @@ class FakeChatModel(BaseChatModel):
         self.seen.append(messages)
         if self.fail_generate:
             raise RuntimeError("generate failed")
-        if "standalone question" in str(messages[0].content):
+        system = str(messages[0].content)
+        for marker, reply in (
+            ("relevance grader", None),
+            ("query rewriter", self.rewrite_reply),
+            ("fact checker", self.verify_reply),
+            ("follow-up questions", self.followup_reply),
+        ):
+            if marker in system:
+                if self.agent_error:
+                    raise RuntimeError("agent step failed")
+                if reply is None:
+                    replies = self.grade_replies
+                    reply = replies.pop(0) if len(replies) > 1 else replies[0]
+                return ChatResult(generations=[ChatGeneration(message=AIMessage(reply))])
+        if "standalone question" in system:
             if self.condense_error:
                 raise RuntimeError("condense failed")
             return ChatResult(generations=[ChatGeneration(message=AIMessage(self.condense_reply))])

@@ -13,6 +13,7 @@ from app.api.deps import (
 )
 from app.api.rate_limit import limit_by_user
 from app.api.v1.auth import SettingsDep
+from app.rag.graph import ChatDeps
 from app.schemas.chat import (
     ConversationDetail,
     ConversationResponse,
@@ -21,7 +22,6 @@ from app.schemas.chat import (
     SendMessageRequest,
 )
 from app.services import chat_service
-from app.services.chat_service import ChatDeps
 
 router = APIRouter(prefix="/conversations", tags=["conversations"])
 

@@ -1,51 +1,26 @@
-import asyncio
 import json
 import logging
 import time
 from collections.abc import AsyncIterator
-from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, cast
 
 import openai
 from beanie import PydanticObjectId
 from beanie.operators import In
 from bson.errors import InvalidId
-from langchain_core.embeddings import Embeddings
-from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessageChunk, BaseMessage
-from langchain_qdrant import SparseEmbeddings
-from qdrant_client import QdrantClient
+from langchain_core.messages import BaseMessage
 
-from app.core.config import Settings
 from app.core.errors import AppError
 from app.models import Citation, Conversation, Document, Message, Role, Usage, User
-from app.rag.memory import condense_question, to_history_messages
-from app.rag.retrieval import (
-    ANSWER_PROMPT,
-    NO_ANSWER,
-    SNIPPET_CHARS,
-    Reranker,
-    RetrievedChunk,
-    format_context,
-    retrieve_chunks,
-)
-from app.rag.vectorstore import get_vector_store, search_mode
+from app.rag.graph import CHAT_GRAPH, ChatDeps, ChatState, initial_state
+from app.rag.memory import to_history_messages
+from app.rag.retrieval import SNIPPET_CHARS, RetrievedChunk
 
 logger = logging.getLogger(__name__)
 
 DEFAULT_TITLE = "New conversation"
 _TITLE_CHARS = 60
-
-
-@dataclass(frozen=True)
-class ChatDeps:
-    qdrant: QdrantClient
-    embeddings: Embeddings
-    sparse: SparseEmbeddings
-    chat_model: BaseChatModel
-    settings: Settings
-    reranker: Reranker | None = None
 
 
 def _not_found() -> AppError:
@@ -155,60 +130,36 @@ async def stream_answer(
     deps: ChatDeps,
     history: list[BaseMessage],
 ) -> AsyncIterator[str]:
-    """Yield SSE frames: token*, citations, done; or a single error frame on failure."""
-    answer = ""
-    usage: Usage | None = None
+    """Run the chat graph and relay it as SSE frames.
+
+    step* and token* while the graph runs, then citations and done; or a single error frame.
+    """
+    state = initial_state(question, history, str(user.uid), [str(d) for d in conv.document_ids])
+    final = state
     started = time.perf_counter()
     try:
-        search_query = await condense_question(deps.chat_model, history, question)
-        store = get_vector_store(
-            deps.qdrant,
-            deps.embeddings,
-            deps.sparse,
-            deps.settings,
-            mode=search_mode(deps.settings),
-        )
-        chunks = await asyncio.to_thread(
-            lambda: retrieve_chunks(
-                store,
-                search_query,
-                user_id=str(user.uid),
-                document_ids=[str(d) for d in conv.document_ids],
-                k=deps.settings.retrieval_top_k,
-                reranker=deps.reranker,
-                candidates=deps.settings.rerank_candidates,
-            )
-        )
-        retrieval_ms = round((time.perf_counter() - started) * 1000, 1)
+        async for mode, data in CHAT_GRAPH.astream(
+            state, context=deps, stream_mode=["custom", "values"]
+        ):
+            if mode == "values":
+                final = cast(ChatState, data)
+            else:
+                event = cast(dict[str, str], data)
+                yield sse(event["type"], {k: v for k, v in event.items() if k != "type"})
 
-        if not chunks:
-            answer = NO_ANSWER
-            yield sse("token", {"text": answer})
-        else:
-            chain = ANSWER_PROMPT | deps.chat_model
-            inputs = {"context": format_context(chunks), "question": question, "history": history}
-            async for part in chain.astream(inputs):
-                if not isinstance(part, AIMessageChunk):
-                    continue
-                if isinstance(part.content, str) and part.content:
-                    answer += part.content
-                    yield sse("token", {"text": part.content})
-                if part.usage_metadata:
-                    meta = part.usage_metadata
-                    usage = Usage(
-                        input_tokens=meta["input_tokens"],
-                        output_tokens=meta["output_tokens"],
-                        total_tokens=meta["total_tokens"],
-                    )
-
+        chunks = final["chunks"]
+        raw_usage = final["usage"]
+        usage = Usage(**raw_usage) if raw_usage else None
         citations = _citations(chunks)
         message = Message(
             conversation_id=conv.uid,
             user_id=user.uid,
             role=Role.ASSISTANT,
-            content=answer,
+            content=final["answer"],
             citations=citations,
             usage=usage,
+            grounded=final["grounded"],
+            followups=final["followups"],
         )
         await message.insert()
         conv.updated_at = datetime.now(UTC)
@@ -220,7 +171,9 @@ async def stream_answer(
                 "chunks": len(chunks),
                 "search_mode": deps.settings.search_mode,
                 "reranked": deps.reranker is not None,
-                "retrieval_ms": retrieval_ms,
+                "retrieval_ms": final["retrieval_ms"],
+                "rewrites": final["rewrites"],
+                "grounded": final["grounded"],
                 "total_ms": round((time.perf_counter() - started) * 1000, 1),
                 "input_tokens": usage.input_tokens if usage else None,
                 "output_tokens": usage.output_tokens if usage else None,
@@ -235,5 +188,10 @@ async def stream_answer(
     yield sse("citations", {"citations": [c.model_dump() for c in citations]})
     yield sse(
         "done",
-        {"message_id": str(message.uid), "usage": usage.model_dump() if usage else None},
+        {
+            "message_id": str(message.uid),
+            "usage": usage.model_dump() if usage else None,
+            "grounded": message.grounded,
+            "followups": message.followups,
+        },
     )

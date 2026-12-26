@@ -8,6 +8,7 @@ RAG knowledge assistant: upload PDFs, chat with them, get cited answers. See `do
 - PDF upload with background ingestion: parse, chunk, embed (Azure OpenAI), index in Qdrant (dense + BM25)
 - Hybrid search (reciprocal rank fusion) scoped to the signed-in user, optional cross-encoder reranking
 - Streaming chat over SSE with `[n]` citations, per-conversation document scope and follow-up questions that use earlier messages
+- LangGraph chat workflow: relevance grading, query rewrite and retry, groundedness check, follow-up suggestions, live step status
 - Rate limiting, security headers, structured logs, readiness probe
 - Evaluation harness comparing dense, hybrid and hybrid+rerank retrieval
 
@@ -95,6 +96,27 @@ Latest sample result (local `bge-small` embeddings, 20 questions):
 | hybrid + rerank | 100% | 0.917 | 62 ms |
 
 Read this carefully: the corpus is tiny and every mode already finds the evidence in the top 5, so the differences come down to one or two questions. It does not show hybrid beating dense, and it does not prove the reranker is worth its latency. Re-run with `--embeddings azure` and your own documents before changing the defaults (`SEARCH_MODE`, `RERANK_ENABLED`).
+
+## Chat workflow
+
+Each question runs through a LangGraph graph (`backend/app/rag/graph.py`); LangChain supplies the prompts, parsers and model clients.
+
+```mermaid
+flowchart LR
+    condense --> retrieve --> grade --> generate --> verify --> suggest
+    grade -- nothing relevant --> rewrite --> retrieve
+    retrieve -- no results --> no_answer
+    grade -- retries used up --> no_answer
+```
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `AGENT_GRADING` | `true` | Drop passages the model judges irrelevant |
+| `AGENT_MAX_REWRITES` | `1` | Retries with a rewritten query (0 to 3; needs grading) |
+| `AGENT_VERIFY` | `true` | Flag answers the sources do not support |
+| `AGENT_FOLLOWUPS` | `true` | Suggest follow-up questions |
+
+With the defaults, a first question makes four model calls instead of one, plus two for each rewrite, which adds latency and cost. The extra calls are not counted in the reported token usage. A failed optional step is skipped, and the answer is still delivered.
 
 ## Operating notes
 

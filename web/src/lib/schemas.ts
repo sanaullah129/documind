@@ -51,6 +51,8 @@ export const messageSchema = z.object({
   content: z.string(),
   citations: z.array(citationSchema),
   usage: usageSchema.nullable(),
+  grounded: z.boolean().nullable().default(null),
+  followups: z.array(z.string()).default([]),
   created_at: z.string(),
 });
 export type Message = z.infer<typeof messageSchema>;
@@ -70,7 +72,13 @@ export const conversationDetailSchema = conversationSchema.extend({
 
 export const tokenEventSchema = z.object({ text: z.string() });
 export const citationsEventSchema = z.object({ citations: z.array(citationSchema) });
-export const doneEventSchema = z.object({ message_id: z.string(), usage: usageSchema.nullable() });
+export const stepEventSchema = z.object({ name: z.string() });
+export const doneEventSchema = z.object({
+  message_id: z.string(),
+  usage: usageSchema.nullable(),
+  grounded: z.boolean().nullable().default(null),
+  followups: z.array(z.string()).default([]),
+});
 export const errorEventSchema = z.object({ code: z.string(), message: z.string() });
 
 export const errorBodySchema = z.object({

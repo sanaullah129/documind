@@ -44,6 +44,12 @@ class Settings(BaseSettings):
     reranker_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
     rerank_candidates: int = Field(default=20, gt=0)
 
+    # LangGraph chat workflow. Each enabled step costs one extra model call per question.
+    agent_grading: bool = True
+    agent_max_rewrites: int = Field(default=1, ge=0, le=3)
+    agent_verify: bool = True
+    agent_followups: bool = True
+
     rate_limit_enabled: bool = True
     rate_limit_auth_per_minute: int = Field(default=10, gt=0)
     rate_limit_chat_per_minute: int = Field(default=20, gt=0)

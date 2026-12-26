@@ -8,6 +8,19 @@ export type ChatMessage = {
   content: string;
   citations: Citation[];
   pending?: boolean;
+  step?: string;
+  grounded?: boolean | null;
+  followups?: string[];
+};
+
+const STEP_LABELS: Record<string, string> = {
+  condense: "Reading the conversation...",
+  retrieve: "Searching your documents...",
+  grade: "Checking relevance...",
+  rewrite: "Trying a different search...",
+  generate: "Writing the answer...",
+  verify: "Checking the answer against sources...",
+  suggest: "Suggesting follow-ups...",
 };
 
 function withCitationMarkers(text: string, citations: Citation[]) {
@@ -27,7 +40,13 @@ function withCitationMarkers(text: string, citations: Citation[]) {
   });
 }
 
-export function MessageBubble({ message }: { message: ChatMessage }) {
+type Props = {
+  message: ChatMessage;
+  /** Given only where follow-up questions should be offered. */
+  onAsk?: (question: string) => void;
+};
+
+export function MessageBubble({ message, onAsk }: Props) {
   const isUser = message.role === "user";
   return (
     <li className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
@@ -38,10 +57,20 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
       >
         <p className="whitespace-pre-wrap">
           {isUser ? message.content : withCitationMarkers(message.content, message.citations)}
-          {message.pending && !message.content && (
-            <span className="text-zinc-500">Thinking...</span>
-          )}
         </p>
+        {message.pending && (message.step || !message.content) && (
+          <p role="status" className="mt-1 text-xs text-zinc-500">
+            {STEP_LABELS[message.step ?? ""] ?? "Thinking..."}
+          </p>
+        )}
+        {message.grounded === false && (
+          <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">
+            Parts of this answer may not be supported by your documents. Check the sources.
+          </p>
+        )}
+        {message.grounded === true && (
+          <p className="mt-2 text-xs text-zinc-500">Checked against sources</p>
+        )}
         {message.citations.length > 0 && (
           <ol
             aria-label="Sources"
@@ -60,6 +89,21 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
               </li>
             ))}
           </ol>
+        )}
+        {onAsk && message.followups && message.followups.length > 0 && (
+          <ul aria-label="Follow-up questions" className="mt-2 flex flex-wrap gap-2">
+            {message.followups.map((question) => (
+              <li key={question}>
+                <button
+                  type="button"
+                  onClick={() => onAsk(question)}
+                  className="rounded border border-zinc-300 px-2 py-1 text-left text-xs dark:border-zinc-600"
+                >
+                  {question}
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </li>

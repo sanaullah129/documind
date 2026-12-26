@@ -38,7 +38,7 @@ Capabilities:
 | Chat | Streaming answers over server-sent events, inline citations with expandable sources, conversation history, follow-up questions that refer to earlier messages, a clear "not found in your documents" reply when nothing relevant exists |
 | Safety | Per-user data isolation, rate limiting, security headers, prompt-injection mitigations, upload validation |
 | Operations | Structured JSON logs with request IDs, per-answer timing and token statistics, liveness and readiness endpoints, Docker Compose setup |
-| Quality | An evaluation harness (hit rate, MRR, latency, optional LLM-judged answer quality), strict typing, and 313 automated tests |
+| Quality | An evaluation harness (hit rate, MRR, latency, optional LLM-judged answer quality), strict typing, and 333 automated tests |
 
 What it deliberately does not do (see section 16): non-PDF files, scanned PDFs (no OCR), sharing documents between users, agents or tool use.
 
@@ -134,7 +134,7 @@ The backend is layered: routers (`api/v1`) stay thin and delegate to services; s
 | Metadata store | MongoDB with Beanie ODM (PyMongo async driver) | Beanie 2.x |
 | Vector store | Qdrant with `qdrant-client` and `langchain-qdrant` | Named vectors `dense` and `sparse` |
 | LLM and embeddings | Azure OpenAI via `langchain-openai` (`AzureChatOpenAI`, `AzureOpenAIEmbeddings`) | API-key auth |
-| Orchestration | LangChain core (prompts, LCEL pipes, text splitters) | No agents |
+| Orchestration | LangGraph (chat workflow), LangChain core (prompts, LCEL pipes, text splitters) | Fixed graph, no tool use |
 | Sparse search and reranking | `fastembed` (`Qdrant/bm25`, `Xenova/ms-marco-MiniLM-L-6-v2`) | Run locally on CPU |
 | PDF parsing | `pypdf` | Text PDFs only |
 | Auth primitives | `pwdlib` (argon2), `PyJWT` (HS256) | |
@@ -322,7 +322,9 @@ All users share one collection. Isolation comes from a mandatory `metadata.user_
 
 Search is synchronous inside the Qdrant client, so it runs in a worker thread.
 
-### 6.8 Chat (`services/chat_service.py`, `api/v1/conversations.py`, `rag/memory.py`)
+### 6.8 Chat (`services/chat_service.py`, `api/v1/conversations.py`, `rag/graph.py`, `rag/memory.py`)
+
+The steps below run as a LangGraph graph (`rag/graph.py`), which also grades the retrieved passages, rewrites the query and retries when none is relevant, checks the answer against the sources and suggests follow-ups. See "Chat workflow" in the README for the diagram and the `AGENT_*` settings. The stream also carries `step` events (`{"name": "..."}`), and `done` carries `grounded` (true, false or null) and `followups`; both are stored on the assistant message.
 
 **Conversations.** Creating one accepts an optional list of document ids. Every id must belong to the caller (otherwise `404 document_not_found`); duplicates are collapsed. Listing, reading and deleting are owner-scoped; deleting also deletes the messages.
 
@@ -587,7 +589,7 @@ Send the `X-Request-ID` header from a client or proxy and it is carried through 
 
 ## 13. Testing and tooling
 
-### 13.1 Backend tests (207 tests, about 99.6% coverage, 80% gate)
+### 13.1 Backend tests (223 tests, about 99.6% coverage, 80% gate)
 
 - **Layout:** `tests/unit` (pure logic and component tests) and `tests/integration` (HTTP API against a real MongoDB).
 - **Database:** integration tests start a throwaway local `mongod` automatically, or use `TEST_MONGODB_URI` (CI uses a `mongo:7` service). Each test gets a fresh database. If neither is available the tests skip with a clear message.
@@ -596,7 +598,7 @@ Send the `X-Request-ID` header from a client or proxy and it is carried through 
 - **What is covered:** authentication, rotation and reuse detection, every endpoint including cross-user access, upload validation, ingestion success and failure paths, startup recovery, retrieval filters, hybrid ranking, reranking, SSE streaming and error events, conversation memory, rate limiting, security headers, CORS, readiness, logging, the evaluation package, and settings validation.
 - **Real-model tests:** a few tests use the real BM25 model, cross-encoder and local embedding model and skip if the models cannot be downloaded.
 
-### 13.2 Frontend tests (106 tests, about 99% coverage, 80% gate)
+### 13.2 Frontend tests (110 tests, about 99% coverage, 80% gate)
 
 Vitest with Testing Library in jsdom. Covered: the SSE parser (split chunks, multi-byte characters, malformed data), the API client (token attachment, refresh-and-retry, error mapping), the single-flight session (including under StrictMode), the auth provider, every component including streaming chat behaviour, abort handling and error display, and the Next config headers. Views are tested with a mocked endpoints module and a shared mock-client helper.
 
@@ -673,7 +675,7 @@ The API image runs as a non-root user and its `uploads` directory is owned by th
 | D3 | Next.js and TypeScript frontend | Showcase UI with streaming |
 | D4 | FastAPI, async, Pydantic v2 | Learning goal; good fit for streaming |
 | D5, D15 | Azure OpenAI (AI Foundry) for chat and embeddings, addressed by deployment name | The team has Azure access; one factory per client keeps the provider swappable |
-| D6 | LangChain for prompts, pipes and splitters; no LangGraph | Keep orchestration simple |
+| D6 | LangChain for prompts, pipes and splitters; LangGraph for the chat workflow (added later) | Branching and retry are explicit in a graph |
 | D7 | Multi-user accounts with JWT from the start | Needed for realistic isolation |
 | D8 | FastAPI background tasks for ingestion | Simplest; durable queue deferred |
 | D9 | Hybrid search in the MVP | Exact terms and paraphrases both matter |
@@ -693,7 +695,7 @@ The API image runs as a non-root user and its `uploads` directory is owned by th
 
 ### Verified
 
-- All automated checks pass: ruff, strict mypy, ESLint, Prettier, `tsc`, 207 backend tests and 106 frontend tests, and a production `next build`.
+- All automated checks pass: ruff, strict mypy, ESLint, Prettier, `tsc`, 223 backend tests and 110 frontend tests, and a production `next build`.
 - An end-to-end run of the real API (real MongoDB, in-process Qdrant, real BM25 model) against a protocol-faithful fake of the Azure OpenAI HTTP interface covered registration, login, upload, ingestion, chat, a follow-up with condensing, citations and usage reporting. It also confirmed what the real Azure client code sends (API version, embedding dimensions, streaming usage option).
 - Cross-origin behaviour of the API (CORS, cookie login and refresh) and the web app's security headers were checked with curl.
 

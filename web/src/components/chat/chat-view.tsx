@@ -82,13 +82,16 @@ export function ChatView() {
     setSelectedDocs((prev) => (prev.includes(id) ? prev.filter((d) => d !== id) : [...prev, id]));
   }
 
-  async function onSubmit(e: FormEvent) {
+  function onSubmit(e: FormEvent) {
     e.preventDefault();
     const question = input.trim();
     if (!question || streaming) return;
-
-    setError(null);
     setInput("");
+    void ask(question);
+  }
+
+  async function ask(question: string) {
+    setError(null);
     setStreaming(true);
     const controller = new AbortController();
     abortRef.current = controller;
@@ -119,8 +122,11 @@ export function ChatView() {
       for await (const event of streamAnswer(client, conversationId, question, controller.signal)) {
         if (event.type === "token") update((m) => ({ ...m, content: m.content + event.text }));
         else if (event.type === "citations") update((m) => ({ ...m, citations: event.citations }));
-        else if (event.type === "done") update((m) => ({ ...m, pending: false }));
-        else {
+        else if (event.type === "step") update((m) => ({ ...m, step: event.name }));
+        else if (event.type === "done") {
+          const { grounded, followups } = event;
+          update((m) => ({ ...m, grounded, followups, pending: false }));
+        } else {
           setError(event.message);
           settle();
         }
@@ -182,8 +188,12 @@ export function ChatView() {
           {messages.length === 0 && (
             <li className="text-sm text-zinc-500">Ask a question about your documents.</li>
           )}
-          {messages.map((m) => (
-            <MessageBubble key={m.id} message={m} />
+          {messages.map((m, i) => (
+            <MessageBubble
+              key={m.id}
+              message={m}
+              onAsk={!streaming && i === messages.length - 1 ? (q) => void ask(q) : undefined}
+            />
           ))}
         </ul>
 
