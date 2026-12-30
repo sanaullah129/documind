@@ -16,7 +16,8 @@ _NAMESPACE = uuid.UUID("6f1b6a5e-3c1d-4c9a-9d0e-0b3a6c2d7e11")
 def create_qdrant_client(settings: Settings) -> QdrantClient:
     if settings.qdrant_url == ":memory:":
         return QdrantClient(location=":memory:")
-    return QdrantClient(url=settings.qdrant_url)
+    key = settings.qdrant_api_key
+    return QdrantClient(url=settings.qdrant_url, api_key=key.get_secret_value() if key else None)
 
 
 def chunk_point_id(document_id: str, chunk_index: int) -> str:

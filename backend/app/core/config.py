@@ -19,11 +19,14 @@ class Settings(BaseSettings):
     azure_openai_chat_deployment: str | None = None
     azure_openai_embedding_deployment: str | None = None
     embedding_dimensions: int = Field(default=1536, gt=0)
+    # Set to false for models with a fixed size, such as text-embedding-ada-002.
+    azure_openai_send_dimensions: bool = True
 
     mongodb_uri: str = "mongodb://localhost:27017"
     mongodb_db: str = "documind"
 
     qdrant_url: str = "http://localhost:6333"
+    qdrant_api_key: SecretStr | None = None  # needed for Qdrant Cloud
     qdrant_collection: str = "documind_chunks"
 
     jwt_secret: SecretStr = SecretStr("dev-only-secret-change-me-dev-only-secret")

@@ -17,5 +17,5 @@ def build_embeddings(settings: Settings) -> AzureOpenAIEmbeddings:
         openai_api_version=settings.azure_openai_api_version,
         deployment=settings.azure_openai_embedding_deployment,
         # text-embedding-3-* accept a dimensions override; the deployment must match the setting.
-        dimensions=settings.embedding_dimensions,
+        dimensions=settings.embedding_dimensions if settings.azure_openai_send_dimensions else None,
     )
